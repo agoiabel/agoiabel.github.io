@@ -174,3 +174,5 @@ article .project-meta { margin-bottom: .75rem; }
 .pager a span { display: block; font-size: .8rem; color: var(--accent); margin-bottom: .2rem; }
 .pager .next { text-align: right; }
 @media (max-width: 40rem) { .pager { grid-template-columns: 1fr; } .pager .next { text-align: left; } }
+.prose figure img { border: 1px solid var(--line); border-radius: 8px; background: #fff; display: block; max-height: 30rem; width: auto; max-width: 100%; }
+.prose h3 { font-size: 1.05rem; }
