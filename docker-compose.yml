@@ -1,0 +1,29 @@
+# Run the site without installing Node on your Mac.
+#   docker compose up dev                     -> live-editing site at http://localhost:4321
+#   docker compose --profile preview up preview  -> the built site, as GitHub Pages will serve it, at http://localhost:4322
+services:
+  dev:
+    image: node:24-alpine
+    pull_policy: always
+    working_dir: /site
+    command: sh -c "npm ci && npx astro dev --host 0.0.0.0 --port 4321"
+    ports:
+      - "4321:4321"
+    volumes:
+      - ./:/site
+      - node_modules:/site/node_modules   # keeps Linux packages out of your Mac folder
+
+  preview:
+    profiles: [preview]
+    image: node:24-alpine
+    pull_policy: always
+    working_dir: /site
+    command: sh -c "npm ci && npx astro build && npx astro preview --host 0.0.0.0 --port 4322"
+    ports:
+      - "4322:4322"
+    volumes:
+      - ./:/site
+      - node_modules:/site/node_modules
+
+volumes:
+  node_modules:

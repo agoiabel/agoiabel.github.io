@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { roles } from '../data/experience';
+import { getCollection } from 'astro:content';
+
+// Skills tied to a project show once it is in progress or done, linked to it.
+const published = new Set((await getCollection('projects', (p) => !p.data.draft && p.data.status !== 'planned')).map((p) => p.id));
+const skills = site.skills
+  .map((g) => ({
+    group: g.group,
+    items: g.items
+      .map((i) => (typeof i === 'string' ? { name: i } : { name: i.name, href: `/projects/${i.project}/`, project: i.project }))
+      .filter((i) => !('project' in i) || published.has(i.project!)),
+  }))
+  .filter((g) => g.items.length);
+---
+<Base title="Experience" description={`${site.name}: skills, work experience, certifications and education.`}>
+  <section class="narrow">
+    <p class="eyebrow">Experience</p>
+    <h1>12 years in technology, the last seven in identity and architecture</h1>
+    <p class="lead">{site.role}, based in {site.location}.</p>
+  </section>
+
+  <section class="section" style="margin-top:3.5rem">
+    <div class="section-head"><h2>Skills</h2></div>
+    <ul class="rows">
+      {skills.map((g) => (
+        <li class="row skill-row">
+          <div class="when">{g.group}</div>
+          <ul class="tags">{g.items.map((i) => <li>{i.href ? <a href={i.href} title="See the project">{i.name} ↗</a> : i.name}</li>)}</ul>
+        </li>
+      ))}
+    </ul>
+    <p class="muted skills-note">Skills marked ↗ link to a project that shows them in practice.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Work</h2></div>
+    <ul class="rows">
+      {roles.map((r) => (
+        <li class="row">
+          <div class="when">{r.when}<span class="where">{r.where}</span></div>
+          <div>
+            <h3>{r.title} <span class="org">· {r.org}</span></h3>
+            {r.points.length > 1
+              ? <ul class="points">{r.points.map((pt) => <li>{pt}</li>)}</ul>
+              : <p>{r.points[0]}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Certifications</h2></div>
+    <ul class="list">
+      {site.certifications.map((c) => (
+        <li><a href={c.url}>{c.name}</a><span class="muted">{c.issuer}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Education</h2></div>
+    <ul class="list">
+      {site.education.map((e) => (
+        <li><span>{e.degree} · {e.school}</span><span class="muted">{e.when}</span></li>
+      ))}
+    </ul>
+  </section>
+</Base>

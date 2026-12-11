@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+const done = projects.filter((p) => p.data.status !== 'planned').length;
+---
+<Base title="Projects" description="Identity and access management projects: design decisions, evidence and lessons.">
+  <section class="narrow">
+    <p class="eyebrow">Projects</p>
+    <h1>Identity, built and documented</h1>
+    <p class="lead">Seven hands-on projects across workforce identity, hybrid Active Directory, privileged access, governance and agent identity. Each one is a working implementation, and its write-up covers the problem, the design decisions, what went wrong and what I would change in production.</p>
+    <p class="muted">{done} of {projects.length} under way or finished. Planned projects show what they will cover; write-ups follow as each is built.</p>
+  </section>
+  <section class="section narrow" style="margin-top:2.5rem">
+    <ul class="rows">
+      {projects.map((p) => (
+        <li><ProjectRow href={`/projects/${p.id}/`} title={p.data.title} summary={p.data.summary} stack={p.data.stack} status={p.data.status} num={p.data.order} date={p.data.date} /></li>
+      ))}
+    </ul>
+  </section>
+</Base>

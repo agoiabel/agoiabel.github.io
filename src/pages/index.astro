@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import { site } from '../site.config';
+import { roles } from '../data/experience';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured);
+const shown = (featured.length ? featured : projects).slice(0, 4);
+const recent = roles.filter((r) => r.identity);
+---
+<Base>
+  <section class="hero narrow">
+    <div class="who">
+      {site.photo && <img src={site.photo} alt={`Photo of ${site.name}`} width="72" height="72" />}
+      <div>
+        <div class="who-name">{site.name}</div>
+        <div class="who-role">{site.role}</div>
+      </div>
+    </div>
+    <h1>{site.tagline}</h1>
+    <p class="lead">{site.intro}</p>
+    {site.availability && <p class="status">{site.availability}</p>}
+    <div class="actions">
+      <a class="btn primary" href={`mailto:${site.email}`}>Email me</a>
+      <a class="btn" href={site.linkedin}>LinkedIn</a>
+      <a class="btn" href="/experience/">Experience</a>
+    </div>
+    <ul class="creds" aria-label="Certifications">
+      {site.certifications.map((c) => <li><a href={c.url}>{c.name}</a></li>)}
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>What I work on</h2></div>
+    <div class="focus">
+      {site.focus.map((f, i) => (
+        <div>
+          <div class="num">0{i + 1}</div>
+          <h3>{f.title}</h3>
+          <p>{f.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Recent work</h2><a href="/experience/">Full experience →</a></div>
+    <ul class="rows">
+      {recent.map((r) => (
+        <li class="row">
+          <div class="when">{r.when}</div>
+          <div>
+            <h3>{r.title} <span class="org">· {r.org}</span></h3>
+            <p>{r.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {shown.length > 0 && (
+    <section class="section">
+      <div class="section-head"><h2>Projects</h2><a href="/projects/">All {projects.length} projects →</a></div>
+      <ul class="rows">
+        {shown.map((p) => (
+          <li><ProjectRow href={`/projects/${p.id}/`} title={p.data.title} summary={p.data.summary} stack={p.data.stack} status={p.data.status} num={p.data.order} /></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="section contact" id="contact">
+    <h2>Let’s talk</h2>
+    <p>Hiring for an IAM role, or want to compare notes on identity?</p>
+    <div class="actions">
+      <a class="btn primary" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="btn" href={site.linkedin}>LinkedIn</a>
+      {site.github && <a class="btn" href={site.github}>GitHub</a>}
+    </div>
+  </section>
+</Base>

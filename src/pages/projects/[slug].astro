@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((p, i) => ({ params: { slug: p.id }, props: { p, prev: projects[i - 1], next: projects[i + 1] } }));
+}
+const { p, prev, next } = Astro.props;
+const { Content } = await render(p);
+const planned = p.data.status === 'planned';
+const label = { planned: 'Planned', 'in-progress': 'In progress', done: 'Done' }[p.data.status];
+---
+<Base title={p.data.title} description={p.data.summary}>
+  <article class="narrow">
+    <a class="back" href="/projects/">← All projects</a>
+    <div class="project-meta"><span class="num">Project {p.data.order}</span><span class={`badge ${p.data.status}`}>{label}</span></div>
+    <h1>{p.data.title}</h1>
+    <p class="lead">{p.data.summary}</p>
+    <dl class="meta">
+      <div><dt>{planned ? 'Planned' : 'Built'}</dt><dd>{p.data.date}</dd></div>
+      <div><dt>Stack</dt><dd>{p.data.stack.join(', ')}</dd></div>
+      {p.data.repo && <div><dt>Code</dt><dd><a href={p.data.repo}>Repository →</a></dd></div>}
+    </dl>
+    {planned ? (
+      <div class="plan">
+        <h2>What this project will show</h2>
+        <ul>{p.data.plan.map((g) => <li>{g}</li>)}</ul>
+        <p class="muted">The full write-up, with the architecture, decisions and incidents, will be published here when the project is built.</p>
+      </div>
+    ) : (
+      <div class="prose"><Content /></div>
+    )}
+    <nav class="pager" aria-label="More projects">
+      {prev ? <a href={`/projects/${prev.id}/`}><span>← Project {prev.data.order}</span>{prev.data.title}</a> : <span />}
+      {next && <a class="next" href={`/projects/${next.id}/`}><span>Project {next.data.order} →</span>{next.data.title}</a>}
+    </nav>
+  </article>
+</Base>
