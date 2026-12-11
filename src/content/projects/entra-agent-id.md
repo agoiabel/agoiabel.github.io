@@ -2,7 +2,6 @@
 title: "Agent identity in the identity providers: Entra Agent ID and Okta Cross App Access"
 summary: "Giving AI agents their own governed identities in Microsoft Entra and Okta: blueprints and sponsors, Conditional Access, on-behalf-of tokens and Cross App Access."
 order: 5
-date: "December 2026"
 stack: [Microsoft Entra Agent ID, Okta Cross App Access, Microsoft Graph, Conditional Access, OAuth 2.0]
 status: planned
 plan:

@@ -2,7 +2,6 @@
 title: "Privileged access and identity detections in Microsoft Sentinel"
 summary: "Just-in-time admin access with Entra PIM for Entra roles and AWS, identity detections in Microsoft Sentinel written in KQL, and how CyberArk concepts map to the Microsoft tools."
 order: 3
-date: "December 2026"
 stack: [Microsoft Entra PIM, Microsoft Sentinel, KQL, AWS CloudTrail, CyberArk concepts]
 status: planned
 plan:

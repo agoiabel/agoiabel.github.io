@@ -17,7 +17,7 @@ const done = projects.filter((p) => p.data.status !== 'planned').length;
   <section class="section narrow" style="margin-top:2.5rem">
     <ul class="rows">
       {projects.map((p) => (
-        <li><ProjectRow href={`/projects/${p.id}/`} title={p.data.title} summary={p.data.summary} stack={p.data.stack} status={p.data.status} num={p.data.order} date={p.data.date} /></li>
+        <li><ProjectRow href={`/projects/${p.id}/`} title={p.data.title} summary={p.data.summary} stack={p.data.stack} status={p.data.status} num={p.data.order} /></li>
       ))}
     </ul>
   </section>

@@ -2,7 +2,6 @@
 title: "Hybrid identity: on-premises Active Directory synced to Entra ID"
 summary: "An Active Directory domain built from PowerShell scripts, secured with admin tiering and managed service accounts, and synchronised to Microsoft Entra ID with Cloud Sync."
 order: 2
-date: "December 2026"
 stack: [Active Directory, Microsoft Entra Cloud Sync, PowerShell, Group Policy, Kerberos, LDAP]
 status: planned
 plan:

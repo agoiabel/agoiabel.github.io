@@ -18,7 +18,6 @@ const label = { planned: 'Planned', 'in-progress': 'In progress', done: 'Done' }
     <h1>{p.data.title}</h1>
     <p class="lead">{p.data.summary}</p>
     <dl class="meta">
-      <div><dt>{planned ? 'Planned' : 'Built'}</dt><dd>{p.data.date}</dd></div>
       <div><dt>Stack</dt><dd>{p.data.stack.join(', ')}</dd></div>
       {p.data.repo && <div><dt>Code</dt><dd><a href={p.data.repo}>Repository →</a></dd></div>}
     </dl>

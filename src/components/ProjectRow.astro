@@ -1,13 +1,12 @@
 ---
-interface Props { href: string; title: string; summary: string; stack: string[]; status?: string; num?: number; date?: string; }
-const { href, title, summary, stack, status = 'done', num, date } = Astro.props;
+interface Props { href: string; title: string; summary: string; stack: string[]; status?: string; num?: number; }
+const { href, title, summary, stack, status = 'done', num } = Astro.props;
 const label = { planned: 'Planned', 'in-progress': 'In progress', done: 'Done' }[status];
 ---
 <a class={`project status-${status}`} href={href}>
   <div class="project-meta">
     {num && <span class="num">Project {num}</span>}
     <span class={`badge ${status}`}>{label}</span>
-    {date && <span>{date}</span>}
   </div>
   <h3>{title}</h3>
   <p>{summary}</p>

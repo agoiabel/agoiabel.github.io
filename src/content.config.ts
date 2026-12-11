@@ -11,7 +11,6 @@ const projects = defineCollection({
     title: z.string(),
     summary: z.string(),
     order: z.number(),
-    date: z.string(), // e.g. "December 2026"
     stack: z.array(z.string()),
     repo: z.string().url().optional(),
     status: z.enum(['planned', 'in-progress', 'done']).default('done'),
