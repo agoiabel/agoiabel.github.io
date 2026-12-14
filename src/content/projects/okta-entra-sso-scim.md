@@ -3,7 +3,7 @@ title: "Okta and Entra ID federation with SSO, API authorization and SCIM provis
 summary: "A reference implementation of onboarding an internal app to Okta, with MFA, token-protected API access, HR-driven joiner–mover–leaver provisioning, partner federation from Microsoft Entra ID, and the configuration managed in Terraform."
 order: 1
 stack: [Okta, Microsoft Entra ID, OIDC, OAuth 2.0, SCIM 2.0, SAML, Terraform, Docker]
-repo: https://github.com/your-username/okta-entra-sso-scim-lab
+repo: https://github.com/agoiabel
 featured: true
 status: done
 ---

@@ -15,6 +15,8 @@ export async function getStaticPaths() {
 const { p, prev, next } = Astro.props;
 const { Content } = await render(p);
 const planned = p.data.status === 'planned';
+// A github.com/<user> link is a profile, not a repository.
+const repoLabel = p.data.repo && new URL(p.data.repo).pathname.split('/').filter(Boolean).length < 2 ? 'GitHub profile →' : 'Repository →';
 const label = { planned: 'Planned', 'in-progress': 'In progress', done: 'Done' }[p.data.status];
 ---
 <Base title={p.data.title} description={p.data.summary}>
@@ -25,7 +27,7 @@ const label = { planned: 'Planned', 'in-progress': 'In progress', done: 'Done' }
     <p class="lead">{p.data.summary}</p>
     <dl class="meta">
       <div><dt>Stack</dt><dd>{p.data.stack.join(', ')}</dd></div>
-      {p.data.repo && <div><dt>Code</dt><dd><a href={p.data.repo}>Repository →</a></dd></div>}
+      {p.data.repo && <div><dt>Code</dt><dd><a href={p.data.repo}>{repoLabel}</a></dd></div>}
     </dl>
     {planned ? (
       <div class="plan">
