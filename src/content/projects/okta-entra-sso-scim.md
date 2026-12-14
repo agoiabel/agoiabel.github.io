@@ -5,7 +5,7 @@ order: 1
 stack: [Okta, Microsoft Entra ID, OIDC, OAuth 2.0, SCIM 2.0, SAML, Terraform, Docker]
 repo: https://github.com/your-username/okta-entra-sso-scim-lab
 featured: true
-status: in-progress
+status: done
 ---
 
 ## The problem

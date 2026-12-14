@@ -2,8 +2,10 @@
 interface Props { href: string; title: string; summary: string; stack: string[]; status?: string; num?: number; }
 const { href, title, summary, stack, status = 'done', num } = Astro.props;
 const label = { planned: 'Planned', 'in-progress': 'In progress', done: 'Done' }[status];
+// Planned projects have no write-up yet, so they are shown without a link.
+const Tag = status === 'planned' ? 'div' : 'a';
 ---
-<a class={`project status-${status}`} href={href}>
+<Tag class={`project status-${status}`} href={Tag === 'a' ? href : undefined}>
   <div class="project-meta">
     {num && <span class="num">Project {num}</span>}
     <span class={`badge ${status}`}>{label}</span>
@@ -11,4 +13,4 @@ const label = { planned: 'Planned', 'in-progress': 'In progress', done: 'Done' }
   <h3>{title}</h3>
   <p>{summary}</p>
   <ul class="tags">{stack.slice(0, 6).map((s) => <li>{s}</li>)}</ul>
-</a>
+</Tag>

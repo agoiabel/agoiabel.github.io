@@ -4,7 +4,13 @@ import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
-  return projects.map((p, i) => ({ params: { slug: p.id }, props: { p, prev: projects[i - 1], next: projects[i + 1] } }));
+  // The pager only links to projects with a published write-up.
+  const linked = projects.filter((p) => p.data.status !== 'planned');
+  return projects.map((p) => {
+    const before = linked.filter((q) => q.data.order < p.data.order);
+    const after = linked.filter((q) => q.data.order > p.data.order);
+    return { params: { slug: p.id }, props: { p, prev: before.at(-1), next: after[0] } };
+  });
 }
 const { p, prev, next } = Astro.props;
 const { Content } = await render(p);
