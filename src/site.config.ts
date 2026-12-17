@@ -44,7 +44,8 @@ export const site = {
   skills: [
     { group: 'Identity platforms', items: [
       'Microsoft Entra ID', { name: 'Okta', project: P1 }, 'AWS IAM', 'Google Workspace',
-      { name: 'Active Directory', project: P2 }, { name: 'Microsoft Entra Cloud Sync', project: P2 },
+      { name: 'Active Directory', project: P2 }, { name: 'Group Policy', project: P2 },
+      // Add back with the Entra ID sync phase of Project 2: { name: 'Microsoft Entra Cloud Sync', project: P2 },
       { name: 'Microsoft Entra ID Governance', project: P4 }, { name: 'AWS IAM Identity Center', project: P4 },
       { name: 'midPoint', project: P7 },
     ] },
@@ -55,7 +56,7 @@ export const site = {
     ] },
     { group: 'Authentication and SSO', items: [
       'SSO and federation', 'SAML 2.0', { name: 'OpenID Connect with PKCE', project: P1 }, 'OAuth 2.0', { name: 'SCIM 2.0', project: P1 },
-      { name: 'JWT validation', project: P1 }, 'MFA', 'Conditional Access', { name: 'Kerberos', project: P2 }, { name: 'LDAP', project: P2 },
+      { name: 'JWT validation', project: P1 }, 'MFA', 'Conditional Access', { name: 'Kerberos', project: P2 }, // LDAP: add back with the sync phase of Project 2
     ] },
     { group: 'Privileged access and detection', items: [
       'Privileged access with Entra PIM', 'Just-in-time access', 'Least privilege', 'Zero trust',
