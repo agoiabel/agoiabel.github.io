@@ -4,6 +4,7 @@ summary: "Moving CodeNest from a traditional Active Directory to Microsoft Entra
 order: 2
 stack: [Active Directory, Microsoft Entra ID, Microsoft Entra Cloud Sync, Group Policy, DNS, Microsoft Azure, Azure Bastion]
 repo: https://github.com/agoiabel/hybrid-ad-entra-lab
+featured: true
 status: in-progress
 ---
 
