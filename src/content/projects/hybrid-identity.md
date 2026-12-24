@@ -116,6 +116,11 @@ A second GPO, linked to the `Laptops` OU, sets a 10-minute screen lock. It shows
 | --- | --- | --- |
 | The VM size couldn't be deployed in the first region tried | The subscription had no B-series (Bsv2) vCPU quota in Australia East, and the quota increase request was refused | Built in Sweden Central instead, where quota was available |
 
+<figure>
+  <img src="/img/hybrid-ad/quota-refused.png" alt="Azure New Quota Request: unsuccessful, Australia East, Standard Bsv2 Family vCPUs, received 0 of 4." loading="lazy" />
+  <figcaption>The refused quota request for B-series vCPUs in Australia East.</figcaption>
+</figure>
+
 ## What I would change in production
 
 - At least two domain controllers, in different availability zones.
