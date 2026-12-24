@@ -56,11 +56,12 @@ export const site = {
     ] },
     { group: 'Authentication and SSO', items: [
       'SSO and federation', 'SAML 2.0', { name: 'OpenID Connect with PKCE', project: P1 }, 'OAuth 2.0', { name: 'SCIM 2.0', project: P1 },
-      { name: 'JWT validation', project: P1 }, 'MFA', 'Conditional Access', { name: 'Kerberos', project: P2 }, // LDAP: add back with the sync phase of Project 2
+      { name: 'JWT validation', project: P1 }, 'MFA', 'Conditional Access', // Kerberos, LDAP: parked in Project 2; add back once there is evidence
     ] },
     { group: 'Privileged access and detection', items: [
       'Privileged access with Entra PIM', 'Just-in-time access', 'Least privilege', 'Zero trust',
-      { name: 'AD admin tiering', project: P2 }, { name: 'Group managed service accounts (gMSA)', project: P2 },
+      { name: 'AD admin tiering', project: P2 }, { name: 'Delegated administration', project: P2 },
+      // gMSA: parked in Project 2: { name: 'Group managed service accounts (gMSA)', project: P2 },
       { name: 'Break-glass accounts', project: P3 }, { name: 'Microsoft Sentinel', project: P3 }, { name: 'KQL detections', project: P3 }, { name: 'CyberArk concepts', project: P3 },
     ] },
     { group: 'Workload and agent identity', items: [
