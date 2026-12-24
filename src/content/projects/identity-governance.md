@@ -1,6 +1,6 @@
 ---
 title: "Identity governance with midPoint, and the SailPoint path"
-summary: "An open-source IGA lab: an HR feed as the authoritative source, birthright and business roles, separation-of-duties rules and certification campaigns, mapped to SailPoint terms."
+summary: "An open-source IGA implementation: an HR feed as the authoritative source, birthright and business roles, separation-of-duties rules and certification campaigns, mapped to SailPoint terms."
 order: 7
 stack: [midPoint, SailPoint concepts, Docker, SCIM 2.0]
 status: planned

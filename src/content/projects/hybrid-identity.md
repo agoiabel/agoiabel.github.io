@@ -62,10 +62,10 @@ The check that matters for hybrid is that **both** worlds resolve from the domai
 
 ### 4. Directory structure, users and groups
 
-I built this layer by hand, deliberately, to learn what each step does.
+This layer was built in the AD management consoles, with a PowerShell version of each step kept in the repository for a repeatable rebuild.
 
 - **OU tree:** `CodeNest › Users (Staff, Contractors) · Computers (Laptops, Shared) · Groups · Admins · ServiceAccounts · Disabled`. Staff and contractors are split because their lifecycles differ.
-- **UPN suffixes:** a routable suffix, `codenest.agoiabel.com`, so sign-in names match in the cloud. And a deliberate non-routable one, `codenest.local`, to reproduce the classic sync trap in a later lab.
+- **UPN suffixes:** a routable suffix, `codenest.agoiabel.com`, so sign-in names match in the cloud. And a non-routable one, `codenest.local`, kept as a test case for the most common hybrid sign-in failure.
 - **Ten users** with department, title and manager filled in. The contractor's account has an expiry date.
 - **AGDLP groups:** role groups (`GG-Engineering`, `GG-Finance`, `GG-IT`, `GG-Helpdesk`, `GG-Sales`, `GG-Contractors`) are nested into a resource group, `DL-FinanceShare-Modify`, and only that group holds permissions on the Finance share.
 
@@ -105,11 +105,11 @@ A second GPO, linked to the `Laptops` OU, sets a 10-minute screen lock. It shows
 
 - **Sync scope decided first.** The OU tree is built around it, not adjusted afterwards.
 - **Sibling OUs for everything that must stay on-premises.** Admins, service accounts, computers and leavers can't be pulled into sync by a scope change or a careless move.
-- **A routable UPN suffix from day one,** plus a deliberately broken one, so the most common hybrid failure can be shown and fixed rather than described.
+- **A routable UPN suffix from day one,** plus a non-routable one, so the most common hybrid sign-in failure is tested and its fix documented.
 - **Tier 0 accounts never sync,** and use the internal suffix, so they have no cloud sign-in name at all.
 - **Delegation instead of Domain Admins** for helpdesk work, tested in both directions.
 - **DNS verified before sync,** because a domain controller that can't resolve Microsoft's endpoints makes sync fail without a clear error.
-- **Parked on purpose:** group managed service accounts, fine-grained password policies and deeper Kerberos and LDAP work. They are useful, but not on the critical path to hybrid identity.
+- **Scoped to what reaches the cloud.** Group managed service accounts, fine-grained password policies and Kerberos and LDAP hardening don't change what synchronises to Entra ID, so they sit outside this phase.
 
 ## Incidents and fixes
 
@@ -137,5 +137,5 @@ The directory exists to make this part meaningful:
 1. **Verify** `codenest.agoiabel.com` as a custom domain in Entra ID.
 2. **Install** the Entra Cloud Sync agent on DC01 and scope it to `OU=Users` and `OU=Groups` only.
 3. **Sync**, then confirm the users and groups in Entra ID, and that admin and service accounts did not sync.
-4. **The `codenest.local` trap:** watch a user land with the wrong sign-in name, then fix it.
+4. **UPN mismatch:** show how a user on the non-routable `codenest.local` suffix arrives with the wrong cloud sign-in name, and correct it.
 5. **Joiner, mover and leaver:** a new hire, a department move and a leaver in AD, each followed through to Entra ID.
