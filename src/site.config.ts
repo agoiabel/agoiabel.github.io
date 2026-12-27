@@ -45,7 +45,7 @@ export const site = {
     { group: 'Identity platforms', items: [
       'Microsoft Entra ID', { name: 'Okta', project: P1 }, 'AWS IAM', 'Google Workspace',
       { name: 'Active Directory', project: P2 }, { name: 'Group Policy', project: P2 },
-      // Add back with the Entra ID sync phase of Project 2: { name: 'Microsoft Entra Cloud Sync', project: P2 },
+      { name: 'Microsoft Entra Cloud Sync', project: P2 },
       { name: 'Microsoft Entra ID Governance', project: P4 }, { name: 'AWS IAM Identity Center', project: P4 },
       { name: 'midPoint', project: P7 },
     ] },
