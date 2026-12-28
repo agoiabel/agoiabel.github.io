@@ -10,7 +10,7 @@ status: done
 
 ## The problem
 
-CodeNest has about ten staff across Engineering, IT, Finance and Sales, plus one contractor. It runs a traditional Active Directory and is moving to Microsoft Entra ID for Microsoft 365, SaaS single sign-on and Conditional Access, without breaking anyone's sign-in. CodeNest is a lab scenario, built end to end on Azure and a real Microsoft Entra tenant.
+CodeNest has about ten staff across Engineering, IT, Finance and Sales, plus one contractor. It runs a traditional Active Directory and is moving to Microsoft Entra ID for Microsoft 365, SaaS single sign-on and Conditional Access, without breaking anyone's sign-in. CodeNest is a fictional company, built end to end on Azure and a real Microsoft Entra tenant.
 
 That is the situation most organisations are in: Active Directory stays the source of identity, and Entra ID is layered on top. Synchronising a directory copies its decisions into the cloud, good and bad. So the work starts in AD, and every AD decision is judged by one question: **what will this put in the cloud?**
 
