@@ -10,7 +10,7 @@ status: done
 
 ## The problem
 
-CodeNest has about ten staff across Engineering, IT, Finance and Sales, plus one contractor. It runs a traditional Active Directory and is moving to Microsoft Entra ID for Microsoft 365, SaaS single sign-on and Conditional Access, without breaking anyone's sign-in.
+CodeNest has about ten staff across Engineering, IT, Finance and Sales, plus one contractor. It runs a traditional Active Directory and is moving to Microsoft Entra ID for Microsoft 365, SaaS single sign-on and Conditional Access, without breaking anyone's sign-in. CodeNest is a lab scenario, built end to end on Azure and a real Microsoft Entra tenant.
 
 That is the situation most organisations are in: Active Directory stays the source of identity, and Entra ID is layered on top. Synchronising a directory copies its decisions into the cloud, good and bad. So the work starts in AD, and every AD decision is judged by one question: **what will this put in the cloud?**
 
@@ -65,8 +65,8 @@ The check that matters for hybrid is that **both** worlds resolve from the domai
 This layer was built in the AD management consoles, with a PowerShell version of each step kept in the repository for a repeatable rebuild.
 
 - **OU tree:** `CodeNest › Users (Staff, Contractors) · Computers (Laptops, Shared) · Groups · Admins · ServiceAccounts · Disabled`. Staff and contractors are split because their lifecycles differ.
-- **UPN suffixes:** a routable suffix, `codenest.agoiabel.com`, so sign-in names match in the cloud. And a non-routable one, `codenest.local`, reserved for accounts that must never have a cloud sign-in name.
-- **Ten users** with department, title and manager filled in. The contractor's account has an expiry date.
+- **UPN suffixes:** a routable suffix, `codenest.agoiabel.com`, so sign-in names match in the cloud. And a non-routable one, `codenest.local`, which Entra ID can never verify: a user synced on it would arrive with an `onmicrosoft.com` sign-in name, which is why every synced user is on the routable suffix.
+- **Ten users** with department and title filled in. The contractor's account has an expiry date.
 - **AGDLP groups:** role groups (`GG-Engineering`, `GG-Finance`, `GG-IT`, `GG-Helpdesk`, `GG-Sales`, `GG-Contractors`) are nested into a resource group, `DL-FinanceShare-Modify`, and only that group holds permissions on the Finance share.
 
 <figure>
@@ -74,20 +74,10 @@ This layer was built in the AD management consoles, with a PowerShell version of
   <figcaption>A staff account on the routable suffix: the sign-in name Dana will also use in Entra ID.</figcaption>
 </figure>
 
-<figure>
-  <img src="/img/hybrid-ad/new-user-contractor.png" alt="New Object - User: Omar Haddad created in corp.agoiabel.com/CodeNest/Users/Contractors with logon name omar.haddad@codenest.agoiabel.com." loading="lazy" />
-  <figcaption>The contractor goes to <code>Users\Contractors</code>, inside the sync scope but with its own lifecycle.</figcaption>
-</figure>
-
-<figure>
-  <img src="/img/hybrid-ad/copy-user-template.png" alt="Copy Object - User: Mia Novak created in CodeNest/Users/Staff by copying Ravi Shah, logon name mia.novak@codenest.agoiabel.com." loading="lazy" />
-  <figcaption>A new hire copied from a colleague in the same role, so groups and attributes come with the template.</figcaption>
-</figure>
-
 ### 5. Least privilege
 
 - **Helpdesk delegation.** `GG-Helpdesk` can reset passwords and unlock accounts in `OU=Users`, and nothing else, checked with `dsacls`. This replaces the common shortcut of making helpdesk staff Domain Admins.
-- **Admin tiering.** Sara has an everyday account and a separate Tier 0 admin account, `adm-t0-sara.lind`. The admin account sits outside the sync scope, uses the internal UPN suffix, is marked *sensitive and cannot be delegated*, and is in **Protected Users**.
+- **Admin tiering.** Sara has an everyday account and a separate Tier 0 admin account, `adm-t0-sara.lind`. The admin account sits outside the sync scope, uses the forest's own suffix (`@corp.agoiabel.com`) so it has no cloud sign-in name, is marked *sensitive and cannot be delegated*, and is in **Protected Users**.
 - **Both tested.** The helpdesk can reset a staff password, and is refused on the Tier 0 account.
 
 ### 6. Policy
@@ -117,6 +107,13 @@ The scope is the design decision from step 1, enforced: **only the `Users` and `
   <figcaption>The sync scope: two OUs, by distinguished name.</figcaption>
 </figure>
 
+Before enabling the configuration I tested the scope in both directions with **Provision on demand**, which runs the sync for a single object and shows every step. Dana, in `OU=Users`, was created in Entra ID. Sara's Tier 0 account, in `OU=Admins`, couldn't even be imported: the agent only reads inside the scoped OUs, so the admin account is invisible to the cloud.
+
+<figure>
+  <img src="/img/hybrid-ad/scope-negative-test.png" alt="Provision on demand for the Tier 0 admin account: Import object failed, error ResourceNotFound, the object does not exist or is out of scope for sync." loading="lazy" />
+  <figcaption>The negative test: the Tier 0 account is out of scope, so the sync can't read it.</figcaption>
+</figure>
+
 The attribute mapping decides what each AD attribute becomes in Entra ID. The one that matters most for security is `AccountEnabled`, which is computed from AD's `userAccountControl`: disabling an account in AD is what blocks it in the cloud.
 
 <figure>
@@ -128,14 +125,16 @@ The attribute mapping decides what each AD attribute becomes in Entra ID. The on
 
 Dana Cole signs in to Microsoft My Apps as `dana.cole@codenest.agoiabel.com` with the AD password: the same sign-in name and the same password, on-premises and in the cloud.
 
+Then I reset Dana's password in AD. Minutes later the old password failed in the cloud with error 50126 (invalid credentials) and the new one worked: password hash sync carried the change, with nothing done in Entra ID.
+
 <figure>
   <img src="/img/hybrid-ad/myapps-dana.png" alt="Microsoft My Apps dashboard signed in as Dana Cole, dana.cole@codenest.agoiabel.com." loading="lazy" />
   <figcaption>A synced user in My Apps, signed in with AD credentials.</figcaption>
 </figure>
 
 <figure>
-  <img src="/img/hybrid-ad/signin-events.png" alt="Entra sign-in logs: Dana Cole signing in to My Apps and My Profile, with a failure (50126), an interruption (50140) and then successes. " loading="lazy" />
-  <figcaption>The sign-in logs: a failed attempt, the "stay signed in" interruption, then success.</figcaption>
+  <img src="/img/hybrid-ad/signin-events.png" alt="Entra sign-in logs: Dana Cole signing in to My Apps and My Profile, with a failure (50126) for the old password after the reset in AD, a 'stay signed in' interruption (50140), then success with the new password." loading="lazy" />
+  <figcaption>After the password reset in AD: the old password fails (50126), the new one succeeds.</figcaption>
 </figure>
 
 <figure>
@@ -152,7 +151,7 @@ Synced users are owned by AD. In Entra ID their attributes are read-only, so a c
 
 ### 9. Joiner, mover and leaver
 
-Every lifecycle change is made once, in AD, and Entra ID follows on the next sync cycle.
+Every lifecycle change is made once, in AD. I pushed each one with Provision on demand, which shows the import, scope, match and action steps for that object, and confirmed it in the provisioning logs; the scheduled cycle does the same within minutes.
 
 **Joiner.** Nina Park, a new Finance analyst, is created in `Users\Staff` with department, title and routable UPN, and added to `GG-Finance`. The account appears in Entra ID as a member with the same sign-in name.
 
@@ -163,7 +162,7 @@ Every lifecycle change is made once, in AD, and Entra ID follows on the next syn
 
 <figure>
   <img src="/img/hybrid-ad/joiner-entra.png" alt="Entra ID user Nina Park, nina.park@codenest.agoiabel.com, member, account enabled, created on 27 December 2026." loading="lazy" />
-  <figcaption>The same account in Entra ID after the next cycle, account enabled.</figcaption>
+  <figcaption>The same account in Entra ID after provisioning, account enabled.</figcaption>
 </figure>
 
 **Mover.** Dana Cole is promoted in AD. The new title reaches Entra ID, and the on-premises distinguished name, SAM account name and security identifier show where the record comes from. Ravi Shah's move from Engineering to Finance arrives the same way.
@@ -183,7 +182,7 @@ Every lifecycle change is made once, in AD, and Entra ID follows on the next syn
   <figcaption>Ravi Shah after the move: Finance, Financial Analyst.</figcaption>
 </figure>
 
-**Leaver.** Mia Novak's account is disabled in AD, stamped with the leaving date, and removed from every group except Domain Users. On the next cycle the Entra ID account is disabled, so it can no longer sign in to anything that trusts Entra ID.
+**Leaver.** Mia Novak's account is disabled in AD, stamped with the leaving date, and removed from every group except Domain Users. Once synced, the Entra ID account is disabled, so it can no longer sign in to anything that trusts Entra ID.
 
 <figure>
   <img src="/img/hybrid-ad/leaver-ad.png" alt="PowerShell: Disable-ADAccount mia.novak, Set-ADUser description Leaver 2026-12-27, remove from all groups except Domain Users; Get-ADUser shows Enabled False, description Leaver 2026-12-27." loading="lazy" />
@@ -207,12 +206,25 @@ When the account then leaves the sync scope, Cloud Sync deletes the cloud accoun
   <figcaption>Soft-deleted, recoverable for 30 days.</figcaption>
 </figure>
 
+## How it was verified
+
+| Test | Expected | Result |
+| --- | --- | --- |
+| Helpdesk account resets a staff password | Allowed | ✓ |
+| Helpdesk account resets the Tier 0 account | Access is denied | ✓ |
+| Domain password policy | 14 characters, lockout after 5 for 15 minutes, in both the GPO and the effective policy | ✓ |
+| Provision on demand, staff user | Created in Entra ID with the routable sign-in name | ✓ |
+| Provision on demand, Tier 0 admin | Not imported: out of scope | ✓ |
+| Password reset in AD | Old password fails in Entra ID (50126), new one succeeds | ✓ |
+| Edit a synced attribute in Entra ID | Read-only: AD is the source of authority | ✓ |
+| Joiner, mover, leaver | Create, Update, Update (disabled), then Delete in the provisioning logs | ✓ |
+
 ## Key decisions
 
 - **Sync scope decided first.** The OU tree is built around it, not adjusted afterwards.
 - **Sibling OUs for everything that must stay on-premises.** Admins, service accounts, computers and leavers can't be pulled into sync by a scope change or a careless move.
 - **A routable UPN suffix from day one,** so every synced user arrives in Entra ID with the sign-in name they already use, not an `onmicrosoft.com` fallback.
-- **Tier 0 accounts never sync,** and use the internal suffix, so they have no cloud sign-in name at all.
+- **Tier 0 accounts never sync,** and use the forest's own suffix, `corp.agoiabel.com`, so they have no cloud sign-in name at all.
 - **Delegation instead of Domain Admins** for helpdesk work, tested in both directions.
 - **DNS verified before sync,** because a domain controller that can't resolve Microsoft's endpoints makes sync fail without a clear error.
 - **Cloud Sync, not Connect Sync.** A lightweight agent with no inbound ports and its configuration in the cloud fits a single-forest directory; nothing here needs Connect Sync's extra features.
@@ -224,12 +236,11 @@ When the account then leaves the sync scope, Cloud Sync deletes the cloud accoun
 
 | Symptom | Root cause | Fix |
 | --- | --- | --- |
-| The VM size couldn't be deployed in the first region tried | The subscription had no B-series (Bsv2) vCPU quota in Australia East, and the quota increase request was refused | Built in Sweden Central instead, where quota was available |
-
-<figure>
-  <img src="/img/hybrid-ad/quota-refused.png" alt="Azure New Quota Request: unsuccessful, Australia East, Standard Bsv2 Family vCPUs, received 0 of 4." loading="lazy" />
-  <figcaption>The refused quota request for B-series vCPUs in Australia East.</figcaption>
-</figure>
+| After setting the domain lockout threshold to 5, the effective policy still showed 3 | The edit to the Default Domain Policy hadn't been saved | Compared the GPO report with `Get-ADDefaultDomainPasswordPolicy`, found the mismatch, re-applied the setting and confirmed both agree |
+| The sign-in page in the provisioning agent's setup wizard was blocked | Internet Explorer Enhanced Security Configuration on the server blocks Microsoft's sign-in pages, which the wizard uses | Turned Enhanced Security off for administrators and trusted the Microsoft sign-in domains for the install; in production it goes back on straight afterwards |
+| A title changed in AD hadn't reached Entra ID after several minutes | The scheduled cycle hadn't picked the change up yet | Provision on demand for that user showed an Update with the new title; the provisioning logs confirmed it |
+| Narrowing the sync scope didn't remove the out-of-scope objects | A scope change is applied by a full synchronisation, not the incremental cycle | Restarted provisioning; the full sync removed them, soft-deleting the users |
+| The VM size couldn't be deployed in the first region tried | No B-series vCPU quota in Australia East, and the increase was refused | Built in Sweden Central instead |
 
 ## What I would change in production
 
@@ -237,6 +248,7 @@ When the account then leaves the sync scope, Cloud Sync deletes the cloud accoun
 - Remove the build account from Domain Admins, keep the group otherwise empty, and grant admin rights just in time.
 - Tier 0 admin work only from dedicated admin workstations.
 - Group managed service accounts for every service, and a fine-grained password policy for admins.
+- No forced password expiry: length, banned passwords and MFA instead, as NIST SP 800-63B recommends.
 - Conditional Access requiring MFA for every user. The synced users here signed in with a single factor.
 - A second Cloud Sync agent on another server for high availability, and an accidental-deletion threshold.
 - Forward the security log and the provisioning logs to a SIEM, and define the VM and network as code.
@@ -245,5 +257,5 @@ When the account then leaves the sync scope, Cloud Sync deletes the cloud accoun
 
 - Only the `Users` and `Groups` OUs synchronise: 10 users and 7 groups, and no admin, service or computer accounts.
 - Synced users sign in to Entra ID with the same sign-in name and password they use in AD.
-- A joiner, a mover and a leaver made in AD each reached Entra ID on the next sync cycle, and every change is in the provisioning logs.
+- A joiner, a mover and a leaver made in AD each reached Entra ID through the sync, and every change is in the provisioning logs.
 - A leaver disabled in AD is disabled in Entra ID, then soft-deleted when the account leaves the sync scope.
